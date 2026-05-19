@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Mon Programme — Manon</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue-deep: #718BBC;
+    --blue-mid: #A3BCCF;
+    --blue-light: #C8D7E3;
+    --pink-soft: #E0D7DA;
+    --pink-rose: #EAC4D5;
+    --cream: #F5F2EE;
+    --text-dark: #3a3540;
+    --text-mid: #6b6478;
+    --text-light: #9990a0;
+    --white: #ffffff;
+    --shadow: 0 4px 24px rgba(113,139,188,0.13);
+    --shadow-strong: 0 8px 32px rgba(113,139,188,0.22);
+    --radius: 20px;
+    --radius-sm: 12px;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  body { font-family:'DM Sans',sans-serif; background:var(--cream); color:var(--text-dark); min-height:100vh; max-width:430px; margin:0 auto; overflow-x:hidden; }
+  .screen { display:none; min-height:100vh; flex-direction:column; animation:fadeIn 0.3s ease; }
+  .screen.active { display:flex; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);} }
+
+.bottom-nav { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:430px; background:var(–white); border-top:1px solid rgba(200,215,227,0.5); display:flex; z-index:100; padding-bottom:env(safe-area-inset-bottom); }
+.nav-item { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:10px 0 12px; cursor:pointer; border:none; background:none; font-size:0.6rem; font-family:‘DM Sans’,sans-serif; color:var(–text-light); transition:color 0.2s; gap:3px; }
+.nav-item .nav-icon { font-size:1.3rem; }
+.nav-item.active { color:var(–blue-deep); }
+.scroll-content { flex:1; overflow-y:auto; padding-bottom:90px; }
+
+/* DASHBOARD */
+.dash-hero { background:linear-gradient(135deg,var(–blue-deep) 0%,var(–blue-mid) 100%); padding:52px 24px 28px; position:relative; overflow:hidden; }
+.dash-hero::before { content:’’; position:absolute; right:-30px; top:-30px; width:180px; height:180px; border-radius:50%; background:rgba(255,255,255,0.1); }
+.dash-greeting { font-size:0.8rem; color:rgba(255,255,255,0.75); letter-spacing:1.5px; text-transform:uppercase; margin-bottom:6px; }
+.dash-name { font-family:‘Playfair Display’,serif; font-size:2rem; color:white; margin-bottom:4px; }
+.dash-subtitle { font-size:0.85rem; color:rgba(255,255,255,0.8); }
+.dash-date { font-size:0.78rem; color:rgba(255,255,255,0.65); margin-top:4px; }
+
+.dash-week-card { background:white; border-radius:var(–radius); margin:20px 20px 0; padding:20px; box-shadow:var(–shadow); }
+.week-label { font-size:0.7rem; text-transform:uppercase; letter-spacing:1.5px; color:var(–text-light); margin-bottom:14px; }
+.week-days { display:flex; gap:6px; justify-content:space-between; }
+.day-pill { flex:1; display:flex; flex-direction:column; align-items:center; gap:5px; padding:8px 2px; border-radius:14px; cursor:pointer; border:2px solid transparent; }
+.day-pill .day-letter { font-size:0.6rem; color:var(–text-light); font-weight:600; text-transform:uppercase; }
+.day-pill .day-dot { width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.8rem; }
+.day-pill.done .day-dot { background:var(–blue-deep); color:white; }
+.day-pill.today .day-dot { background:var(–pink-rose); color:white; font-weight:700; }
+.day-pill.rest .day-dot { background:var(–cream); color:var(–text-light); }
+.day-pill.skipped .day-dot { background:#f5e0e0; color:#c08080; }
+.day-pill.future .day-dot { background:var(–blue-light); color:var(–text-mid); font-size:0.65rem; }
+.day-pill.today { border-color:var(–pink-rose); background:rgba(234,196,213,0.08); }
+
+.dash-stats { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:16px 20px 0; }
+.stat-card { background:white; border-radius:var(–radius-sm); padding:16px; box-shadow:var(–shadow); }
+.stat-icon { font-size:1.4rem; margin-bottom:6px; }
+.stat-value { font-family:‘Playfair Display’,serif; font-size:1.6rem; color:var(–blue-deep); }
+.stat-label { font-size:0.72rem; color:var(–text-light); margin-top:2px; }
+
+.dash-today-card { background:linear-gradient(135deg,var(–pink-rose) 0%,var(–pink-soft) 100%); border-radius:var(–radius); margin:16px 20px 0; padding:20px; cursor:pointer; box-shadow:var(–shadow); transition:transform 0.2s; }
+.dash-today-card:active { transform:scale(0.98); }
+.today-tag { font-size:0.65rem; text-transform:uppercase; letter-spacing:1.5px; color:rgba(58,53,64,0.6); margin-bottom:8px; }
+.today-title { font-family:‘Playfair Display’,serif; font-size:1.2rem; color:var(–text-dark); margin-bottom:4px; }
+.today-meta { font-size:0.8rem; color:var(–text-mid); }
+.today-cta { display:inline-flex; align-items:center; gap:6px; margin-top:14px; background:var(–blue-deep); color:white; border:none; border-radius:50px; padding:10px 20px; font-family:‘DM Sans’,sans-serif; font-size:0.85rem; cursor:pointer; }
+.dash-rest-card { background:white; border-radius:var(–radius); margin:16px 20px 0; padding:20px; box-shadow:var(–shadow); text-align:center; }
+.rest-emoji { font-size:2.5rem; margin-bottom:8px; }
+.rest-title { font-family:‘Playfair Display’,serif; font-size:1.1rem; margin-bottom:4px; }
+.rest-sub { font-size:0.82rem; color:var(–text-mid); }
+
+/* RITUEL MATIN */
+.ritual-card { background:linear-gradient(135deg,rgba(113,139,188,0.12),rgba(234,196,213,0.15)); border-radius:var(–radius); margin:16px 20px 0; padding:20px; border:1px solid rgba(200,215,227,0.5); }
+.ritual-title { font-family:‘Playfair Display’,serif; font-size:1rem; margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+.ritual-item { display:flex; align-items:flex-start; gap:12px; padding:10px 0; border-bottom:1px solid rgba(200,215,227,0.3); }
+.ritual-item:last-child { border-bottom:none; padding-bottom:0; }
+.ritual-emoji { font-size:1.2rem; width:28px; flex-shrink:0; }
+.ritual-text { flex:1; }
+.ritual-name { font-size:0.85rem; font-weight:500; }
+.ritual-desc { font-size:0.75rem; color:var(–text-mid); margin-top:2px; line-height:1.4; }
+.ritual-check { font-size:1rem; cursor:pointer; flex-shrink:0; }
+
+.dash-meal-preview { background:white; border-radius:var(–radius); margin:16px 20px 0; padding:20px; box-shadow:var(–shadow); }
+.section-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+.section-title { font-family:‘Playfair Display’,serif; font-size:1rem; }
+.section-link { font-size:0.75rem; color:var(–blue-deep); cursor:pointer; }
+.meal-row { display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid var(–cream); }
+.meal-row:last-child { border-bottom:none; padding-bottom:0; }
+.meal-time { font-size:0.7rem; color:var(–text-light); width:50px; flex-shrink:0; }
+.meal-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.meal-name { font-size:0.83rem; flex:1; }
+.meal-check { font-size:1rem; cursor:pointer; flex-shrink:0; }
+
+/* PLANNING */
+.plan-header { padding:52px 24px 20px; background:white; border-bottom:1px solid rgba(200,215,227,0.4); }
+.plan-header h1 { font-family:‘Playfair Display’,serif; font-size:1.5rem; }
+.plan-header p { font-size:0.82rem; color:var(–text-mid); margin-top:4px; }
+.week-prog { background:var(–blue-light); border-radius:50px; height:4px; margin-top:14px; }
+.week-prog-fill { background:var(–blue-deep); border-radius:50px; height:4px; transition:width 0.5s; }
+.plan-list { padding:16px 20px; display:flex; flex-direction:column; gap:12px; padding-bottom:100px; }
+.plan-day-card { background:white; border-radius:var(–radius); overflow:hidden; box-shadow:var(–shadow); cursor:pointer; transition:transform 0.2s; }
+.plan-day-card:active { transform:scale(0.985); }
+.plan-day-inner { display:flex; align-items:center; padding:18px; gap:14px; }
+.plan-day-badge { width:48px; height:48px; border-radius:14px; display:flex; flex-direction:column; align-items:center; justify-content:center; flex-shrink:0; gap:1px; }
+.badge-letter { font-size:0.6rem; text-transform:uppercase; letter-spacing:1px; font-weight:600; }
+.badge-num { font-family:‘Playfair Display’,serif; font-size:1.1rem; }
+.plan-day-info { flex:1; }
+.plan-day-type { font-size:0.65rem; text-transform:uppercase; letter-spacing:1.2px; color:var(–text-light); margin-bottom:3px; }
+.plan-day-name { font-size:0.95rem; font-weight:500; }
+.plan-day-meta { font-size:0.75rem; color:var(–text-mid); margin-top:2px; }
+.plan-day-status { font-size:1.3rem; }
+.badge-sport { background:rgba(113,139,188,0.15); color:var(–blue-deep); }
+.badge-rest { background:var(–cream); color:var(–text-light); }
+.badge-pilates { background:rgba(234,196,213,0.3); color:#c07090; }
+.card-today { border:2px solid var(–pink-rose); }
+
+/* SÉANCE */
+.seance-hero { padding:52px 24px 24px; background:linear-gradient(135deg,var(–blue-deep) 0%,var(–blue-mid) 100%); }
+.seance-tag { font-size:0.65rem; text-transform:uppercase; letter-spacing:1.5px; color:rgba(255,255,255,0.7); margin-bottom:8px; }
+.seance-title { font-family:‘Playfair Display’,serif; font-size:1.7rem; color:white; margin-bottom:6px; }
+.seance-meta { font-size:0.82rem; color:rgba(255,255,255,0.8); display:flex; gap:16px; flex-wrap:wrap; }
+.back-btn { background:rgba(255,255,255,0.2); border:none; color:white; border-radius:50%; width:38px; height:38px; font-size:1.1rem; cursor:pointer; display:flex; align-items:center; justify-content:center; margin-bottom:16px; }
+.seance-content { padding:20px; display:flex; flex-direction:column; gap:12px; }
+.exercise-card { background:white; border-radius:var(–radius-sm); overflow:hidden; box-shadow:var(–shadow); cursor:pointer; }
+.exercise-header { display:flex; align-items:center; padding:16px; gap:14px; }
+.exercise-num { width:36px; height:36px; border-radius:10px; background:var(–blue-light); color:var(–blue-deep); display:flex; align-items:center; justify-content:center; font-family:‘Playfair Display’,serif; font-size:1rem; flex-shrink:0; }
+.exercise-info { flex:1; }
+.exercise-name { font-size:0.92rem; font-weight:500; }
+.exercise-sets { font-size:0.75rem; color:var(–text-light); margin-top:2px; }
+.exercise-arrow { color:var(–text-light); transition:transform 0.3s; font-size:0.9rem; }
+.exercise-card.open .exercise-arrow { transform:rotate(180deg); }
+.exercise-detail { display:none; padding:0 16px 16px; border-top:1px solid var(–cream); }
+.exercise-card.open .exercise-detail { display:block; animation:slideDown 0.25s ease; }
+@keyframes slideDown { from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:translateY(0);} }
+.exercise-detail-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:12px 0; }
+.detail-chip { background:var(–cream); border-radius:10px; padding:10px; }
+.detail-chip-label { font-size:0.62rem; text-transform:uppercase; letter-spacing:1px; color:var(–text-light); }
+.detail-chip-value { font-size:0.85rem; font-weight:500; color:var(–text-dark); margin-top:2px; }
+.exercise-desc { font-size:0.8rem; color:var(–text-mid); line-height:1.55; }
+.exercise-tip { margin-top:10px; padding:10px; border-radius:10px; background:rgba(234,196,213,0.2); font-size:0.78rem; color:var(–text-mid); border-left:3px solid var(–pink-rose); }
+.start-seance-btn { margin:4px 20px 20px; padding:18px; background:linear-gradient(135deg,var(–blue-deep) 0%,var(–blue-mid) 100%); color:white; border:none; border-radius:var(–radius); width:calc(100% - 40px); font-family:‘DM Sans’,sans-serif; font-size:1rem; font-weight:500; cursor:pointer; box-shadow:0 6px 20px rgba(113,139,188,0.35); display:flex; align-items:center; justify-content:center; gap:8px; transition:transform 0.2s; }
+.start-seance-btn:active { transform:scale(0.97); }
+
+/* TIMER */
+.timer-screen-inner { flex:1; display:flex; flex-direction:column; align-items:center; background:linear-gradient(160deg,var(–blue-deep) 0%,#5a7aaa 60%,var(–blue-mid) 100%); padding:0 24px 40px; min-height:100vh; }
+.timer-top { width:100%; display:flex; justify-content:space-between; align-items:center; padding:52px 0 20px; }
+.timer-close { background:rgba(255,255,255,0.15); border:none; color:white; border-radius:50%; width:38px; height:38px; font-size:1rem; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+.timer-progress-text { font-size:0.8rem; color:rgba(255,255,255,0.75); }
+.timer-exercise-name { font-family:‘Playfair Display’,serif; font-size:1.5rem; color:white; text-align:center; margin-bottom:6px; }
+.timer-phase { font-size:0.8rem; color:rgba(255,255,255,0.7); text-align:center; margin-bottom:36px; text-transform:uppercase; letter-spacing:1.5px; }
+.timer-circle-wrap { position:relative; width:220px; height:220px; margin-bottom:36px; }
+.timer-svg { width:220px; height:220px; transform:rotate(-90deg); }
+.timer-track { fill:none; stroke:rgba(255,255,255,0.15); stroke-width:8; }
+.timer-fill { fill:none; stroke:var(–pink-rose); stroke-width:8; stroke-linecap:round; transition:stroke-dashoffset 1s linear; }
+.timer-center { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center; }
+.timer-time { font-family:‘Playfair Display’,serif; font-size:3.2rem; color:white; line-height:1; }
+.timer-time-label { font-size:0.72rem; color:rgba(255,255,255,0.6); margin-top:4px; text-transform:uppercase; letter-spacing:1px; }
+.timer-series-info { display:flex; gap:28px; margin-bottom:36px; }
+.timer-series-item { text-align:center; }
+.timer-series-val { font-family:‘Playfair Display’,serif; font-size:1.3rem; color:white; }
+.timer-series-label { font-size:0.68rem; color:rgba(255,255,255,0.6); text-transform:uppercase; letter-spacing:1px; }
+.timer-controls { display:flex; gap:20px; align-items:center; }
+.timer-btn-secondary { width:52px; height:52px; border-radius:50%; border:2px solid rgba(255,255,255,0.3); background:transparent; color:white; font-size:1.1rem; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+.timer-btn-main { width:72px; height:72px; border-radius:50%; background:white; border:none; color:var(–blue-deep); font-size:1.5rem; cursor:pointer; box-shadow:0 4px 20px rgba(0,0,0,0.2); display:flex; align-items:center; justify-content:center; transition:transform 0.15s; }
+.timer-btn-main:active { transform:scale(0.93); }
+.timer-next-label { font-size:0.72rem; color:rgba(255,255,255,0.6); text-align:center; margin-top:24px; }
+.timer-next-name { font-size:0.85rem; color:rgba(255,255,255,0.85); text-align:center; }
+.timer-dots { display:flex; gap:6px; margin-top:28px; }
+.timer-dot { width:6px; height:6px; border-radius:50%; background:rgba(255,255,255,0.3); transition:all 0.3s; }
+.timer-dot.active { background:white; width:18px; border-radius:3px; }
+.timer-dot.done { background:var(–pink-rose); }
+
+/* NUTRITION */
+.nutrition-header { padding:52px 24px 16px; background:white; border-bottom:1px solid rgba(200,215,227,0.4); }
+.nutrition-header h1 { font-family:‘Playfair Display’,serif; font-size:1.5rem; }
+.day-tabs { display:flex; gap:8px; overflow-x:auto; padding:14px 20px; scrollbar-width:none; background:white; border-bottom:1px solid rgba(200,215,227,0.3); }
+.day-tabs::-webkit-scrollbar { display:none; }
+.day-tab { flex-shrink:0; padding:8px 16px; border-radius:50px; border:2px solid var(–blue-light); background:white; font-family:‘DM Sans’,sans-serif; font-size:0.8rem; cursor:pointer; transition:all 0.2s; color:var(–text-mid); }
+.day-tab.active { background:var(–blue-deep); border-color:var(–blue-deep); color:white; }
+.day-tab.today-tab { border-color:var(–pink-rose); color:#b06080; }
+.day-tab.today-tab.active { background:var(–pink-rose); border-color:var(–pink-rose); color:white; }
+.nutrition-content { padding:16px 20px; display:flex; flex-direction:column; gap:14px; padding-bottom:100px; }
+#nutrition-day-content { display:flex; flex-direction:column; gap:12px; }
+
+.plate-visual { background:white; border-radius:var(–radius); padding:20px; box-shadow:var(–shadow); }
+.plate-title { font-family:‘Playfair Display’,serif; font-size:1rem; margin-bottom:14px; }
+.plate-diagram { display:flex; align-items:center; gap:16px; }
+.plate-circle { width:100px; height:100px; border-radius:50%; border:3px solid var(–blue-light); flex-shrink:0; background:conic-gradient(var(–blue-light) 0% 50%,var(–pink-rose) 50% 75%,var(–cream) 75% 100%); }
+.plate-legend { display:flex; flex-direction:column; gap:8px; }
+.plate-legend-item { display:flex; align-items:center; gap:8px; font-size:0.78rem; }
+.legend-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+
+/* MEAL CARD */
+.meal-card { background:white; border-radius:var(–radius); overflow:hidden; box-shadow:var(–shadow); }
+.meal-card-header { padding:16px 20px; display:flex; align-items:center; gap:12px; cursor:pointer; }
+.meal-time-badge { background:var(–cream); border-radius:10px; padding:6px 10px; font-size:0.72rem; color:var(–text-mid); font-weight:500; flex-shrink:0; }
+.meal-card-title { flex:1; font-size:0.9rem; font-weight:500; }
+.meal-card-done { font-size:1rem; }
+.meal-card-body { padding:0 20px 16px; border-top:1px solid var(–cream); display:none; }
+.meal-card-body.open { display:block; }
+.ingredient-list { margin-top:12px; display:flex; flex-direction:column; gap:8px; }
+.ingredient-row { display:flex; align-items:center; gap:10px; }
+.ingredient-emoji { width:28px; text-align:center; font-size:1rem; }
+.ingredient-name { font-size:0.82rem; }
+.ingredient-qty { font-size:0.72rem; color:var(–blue-deep); font-weight:500; }
+.meal-done-btn { margin-top:14px; padding:10px; border-radius:10px; border:2px solid var(–blue-light); background:transparent; width:100%; font-family:‘DM Sans’,sans-serif; font-size:0.82rem; color:var(–blue-deep); cursor:pointer; transition:all 0.2s; }
+.meal-done-btn.done { background:var(–blue-deep); color:white; border-color:var(–blue-deep); }
+
+/* FOOD BUILDER (semaines suivantes) */
+.food-builder { padding:16px 20px 8px; }
+.food-cat { margin-bottom:16px; }
+.food-cat-title { font-size:0.72rem; text-transform:uppercase; letter-spacing:1.2px; color:var(–text-light); margin-bottom:10px; font-weight:600; display:flex; align-items:center; gap:6px; }
+.food-chips { display:flex; flex-wrap:wrap; gap:8px; }
+.food-chip { padding:7px 14px; border-radius:50px; border:1.5px solid var(–blue-light); background:white; font-size:0.78rem; color:var(–text-mid); cursor:pointer; transition:all 0.2s; display:flex; align-items:center; gap:5px; }
+.food-chip.selected { background:var(–blue-deep); border-color:var(–blue-deep); color:white; }
+.food-chip.custom { background:var(–cream); border-style:dashed; }
+.add-food-row { display:flex; gap:8px; margin-top:10px; }
+.add-food-input { flex:1; padding:8px 12px; border:1.5px solid var(–blue-light); border-radius:10px; font-family:‘DM Sans’,sans-serif; font-size:0.82rem; outline:none; background:white; }
+.add-food-input:focus { border-color:var(–blue-deep); }
+.add-food-btn { padding:8px 14px; background:var(–blue-deep); color:white; border:none; border-radius:10px; font-family:‘DM Sans’,sans-serif; font-size:0.82rem; cursor:pointer; }
+.save-meal-btn { margin:0 20px 16px; padding:13px; background:linear-gradient(135deg,var(–pink-rose),var(–pink-soft)); border:none; border-radius:var(–radius-sm); width:calc(100% - 40px); font-family:‘DM Sans’,sans-serif; font-size:0.85rem; color:var(–text-dark); cursor:pointer; font-weight:500; }
+.saved-meal-display { padding:12px 20px 16px; }
+.saved-item { display:flex; align-items:center; gap:8px; padding:6px 0; font-size:0.82rem; color:var(–text-mid); }
+.saved-item-remove { margin-left:auto; color:var(–text-light); cursor:pointer; font-size:0.8rem; }
+
+/* SUIVI */
+.suivi-header { padding:52px 24px 20px; background:white; border-bottom:1px solid rgba(200,215,227,0.4); }
+.suivi-header h1 { font-family:‘Playfair Display’,serif; font-size:1.5rem; }
+.suivi-header p { font-size:0.82rem; color:var(–text-mid); margin-top:4px; }
+.suivi-content { padding:20px; display:flex; flex-direction:column; gap:14px; padding-bottom:100px; }
+.streak-card { background:linear-gradient(135deg,var(–blue-deep) 0%,var(–blue-mid) 100%); border-radius:var(–radius); padding:24px; box-shadow:var(–shadow-strong); display:flex; align-items:center; gap:16px; }
+.streak-flame { font-size:2.5rem; }
+.streak-num { font-family:‘Playfair Display’,serif; font-size:2.2rem; color:white; line-height:1; }
+.streak-label { font-size:0.8rem; color:rgba(255,255,255,0.75); margin-top:2px; }
+.week-grid-card { background:white; border-radius:var(–radius); padding:20px; box-shadow:var(–shadow); }
+.week-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-top:14px; }
+.week-grid-day { display:flex; flex-direction:column; align-items:center; gap:4px; }
+.grid-letter { font-size:0.6rem; color:var(–text-light); text-transform:uppercase; font-weight:600; }
+.grid-cell { width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:0.85rem; }
+.grid-cell.sport-done { background:var(–blue-deep); }
+.grid-cell.rest-ok { background:var(–blue-light); }
+.grid-cell.today-c { background:var(–pink-rose); }
+.grid-cell.skipped { background:#f5e0e0; }
+.grid-cell.future { background:var(–cream); }
+.log-list { background:white; border-radius:var(–radius); overflow:hidden; box-shadow:var(–shadow); }
+.log-item { display:flex; align-items:center; gap:12px; padding:14px 20px; border-bottom:1px solid var(–cream); }
+.log-item:last-child { border-bottom:none; }
+.log-icon { width:36px; height:36px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:1rem; flex-shrink:0; }
+.log-icon.sport { background:rgba(113,139,188,0.15); }
+.log-info { flex:1; }
+.log-title { font-size:0.85rem; font-weight:500; }
+.log-date { font-size:0.72rem; color:var(–text-light); margin-top:1px; }
+.log-badge { font-size:0.7rem; padding:3px 8px; border-radius:50px; }
+.log-badge.ok { background:rgba(113,139,188,0.15); color:var(–blue-deep); }
+.empty-log { padding:32px; text-align:center; color:var(–text-light); font-size:0.85rem; }
+
+/* COMPLETION */
+.completion-overlay { display:none; position:fixed; inset:0; background:linear-gradient(160deg,var(–blue-deep),var(–pink-rose)); z-index:300; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:40px; }
+.completion-overlay.open { display:flex; animation:fadeIn 0.4s ease; }
+.completion-emoji { font-size:4rem; margin-bottom:16px; }
+.completion-title { font-family:‘Playfair Display’,serif; font-size:2rem; color:white; margin-bottom:8px; }
+.completion-sub { font-size:0.9rem; color:rgba(255,255,255,0.8); margin-bottom:36px; }
+.completion-btn { background:white; color:var(–blue-deep); border:none; border-radius:50px; padding:16px 36px; font-family:‘DM Sans’,sans-serif; font-size:1rem; font-weight:500; cursor:pointer; }
+</style>
+
+</head>
+<body>
+
+<!-- DASHBOARD -->
+
+<div class="screen active" id="screen-dashboard">
+  <div class="scroll-content">
+    <div class="dash-hero">
+      <div class="dash-greeting" id="dash-greeting">Bonjour 🌸</div>
+      <div class="dash-name">Manon</div>
+      <div class="dash-subtitle">Programme 12 semaines</div>
+      <div class="dash-date" id="dash-date"></div>
+    </div>
+    <div class="dash-week-card">
+      <div class="week-label">Cette semaine</div>
+      <div class="week-days" id="week-days-row"></div>
+    </div>
+    <div class="dash-stats">
+      <div class="stat-card"><div class="stat-icon">🔥</div><div class="stat-value" id="stat-seances">0</div><div class="stat-label">Séances cette semaine</div></div>
+      <div class="stat-card"><div class="stat-icon">⚡</div><div class="stat-value" id="stat-streak">0</div><div class="stat-label">Jours actifs en tout</div></div>
+      <div class="stat-card"><div class="stat-icon">🥗</div><div class="stat-value" id="stat-repas">0%</div><div class="stat-label">Repas validés</div></div>
+      <div class="stat-card"><div class="stat-icon">📅</div><div class="stat-value" id="stat-semaine">S1</div><div class="stat-label">sur 12 semaines</div></div>
+    </div>
+    <div id="dash-today-section"></div>
+
+```
+<!-- RITUEL MATIN -->
+<div class="ritual-card">
+  <div class="ritual-title">🌅 Rituels du matin</div>
+  <div class="ritual-item">
+    <div class="ritual-emoji">🍋</div>
+    <div class="ritual-text">
+      <div class="ritual-name">Eau chaude + citron</div>
+      <div class="ritual-desc">Dès le réveil, à jeun — réveille la digestion et alcalinise le corps</div>
+    </div>
+    <div class="ritual-check" onclick="toggleRitual(0,this)" id="ritual-0">⬜</div>
+  </div>
+  <div class="ritual-item">
+    <div class="ritual-emoji">🌱</div>
+    <div class="ritual-text">
+      <div class="ritual-name">1 c.à.s. graines de lin moulues</div>
+      <div class="ritual-desc">Mélanger dans un verre d'eau ou saupoudrer sur ton repas — aide le transit</div>
+    </div>
+    <div class="ritual-check" onclick="toggleRitual(1,this)" id="ritual-1">⬜</div>
+  </div>
+  <div class="ritual-item">
+    <div class="ritual-emoji">💧</div>
+    <div class="ritual-text">
+      <div class="ritual-name">1,5 à 2L d'eau dans la journée</div>
+      <div class="ritual-desc">Indispensable pour la digestion, la peau et la récupération musculaire</div>
+    </div>
+    <div class="ritual-check" onclick="toggleRitual(2,this)" id="ritual-2">⬜</div>
+  </div>
+  <div class="ritual-item">
+    <div class="ritual-emoji">🫚</div>
+    <div class="ritual-text">
+      <div class="ritual-name">Huile d'olive à chaque repas</div>
+      <div class="ritual-desc">1 c.à.s. — bonnes graisses, anti-inflammatoire, essentielle pour les hormones</div>
+    </div>
+    <div class="ritual-check" onclick="toggleRitual(3,this)" id="ritual-3">⬜</div>
+  </div>
+</div>
+
+<div class="dash-meal-preview">
+  <div class="section-header">
+    <div class="section-title">Repas du jour</div>
+    <div class="section-link" onclick="showScreen('nutrition')">Voir tout →</div>
+  </div>
+  <div id="dash-meals-preview"></div>
+</div>
+```
+
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-item active" onclick="showScreen('dashboard')"><span class="nav-icon">🏠</span>Accueil</button>
+    <button class="nav-item" onclick="showScreen('planning')"><span class="nav-icon">📅</span>Planning</button>
+    <button class="nav-item" onclick="showScreen('nutrition')"><span class="nav-icon">🥗</span>Nutrition</button>
+    <button class="nav-item" onclick="showScreen('suivi')"><span class="nav-icon">📊</span>Suivi</button>
+  </div>
+</div>
+
+<!-- PLANNING -->
+
+<div class="screen" id="screen-planning">
+  <div class="plan-header">
+    <h1>Mon Programme 🌸</h1>
+    <p id="plan-subtitle">Semaine 1 · Phase Fondation</p>
+    <div class="week-prog"><div class="week-prog-fill" id="plan-prog-fill" style="width:8%"></div></div>
+  </div>
+  <div class="scroll-content">
+    <div class="plan-list" id="plan-list"></div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-item" onclick="showScreen('dashboard')"><span class="nav-icon">🏠</span>Accueil</button>
+    <button class="nav-item active" onclick="showScreen('planning')"><span class="nav-icon">📅</span>Planning</button>
+    <button class="nav-item" onclick="showScreen('nutrition')"><span class="nav-icon">🥗</span>Nutrition</button>
+    <button class="nav-item" onclick="showScreen('suivi')"><span class="nav-icon">📊</span>Suivi</button>
+  </div>
+</div>
+
+<!-- SÉANCE -->
+
+<div class="screen" id="screen-seance">
+  <div class="seance-hero">
+    <button class="back-btn" onclick="showScreen('planning')">←</button>
+    <div class="seance-tag" id="seance-tag"></div>
+    <div class="seance-title" id="seance-title"></div>
+    <div class="seance-meta">
+      <span>⏱ <span id="seance-duration"></span></span>
+      <span>💪 <span id="seance-excount"></span></span>
+      <span>🔵 <span id="seance-equip"></span></span>
+    </div>
+  </div>
+  <div class="scroll-content">
+    <div class="seance-content" id="seance-exercise-list"></div>
+    <button class="start-seance-btn" id="start-btn" onclick="startTimer()">▶ Commencer la séance</button>
+  </div>
+</div>
+
+<!-- TIMER -->
+
+<div class="screen" id="screen-timer">
+  <div class="timer-screen-inner">
+    <div class="timer-top">
+      <button class="timer-close" onclick="stopTimer()">✕</button>
+      <div class="timer-progress-text" id="timer-progress">Exercice 1 sur 6</div>
+    </div>
+    <div class="timer-exercise-name" id="timer-exercise-name"></div>
+    <div class="timer-phase" id="timer-phase"></div>
+    <div class="timer-circle-wrap">
+      <svg class="timer-svg" viewBox="0 0 220 220">
+        <circle class="timer-track" cx="110" cy="110" r="96"/>
+        <circle class="timer-fill" cx="110" cy="110" r="96" id="timer-circle" stroke-dasharray="603" stroke-dashoffset="0"/>
+      </svg>
+      <div class="timer-center">
+        <div class="timer-time" id="timer-display">0</div>
+        <div class="timer-time-label" id="timer-label">secondes</div>
+      </div>
+    </div>
+    <div class="timer-series-info">
+      <div class="timer-series-item"><div class="timer-series-val" id="timer-series-current">1</div><div class="timer-series-label">Série</div></div>
+      <div class="timer-series-item"><div class="timer-series-val" id="timer-reps">—</div><div class="timer-series-label">Durée</div></div>
+      <div class="timer-series-item"><div class="timer-series-val" id="timer-rest-display">—</div><div class="timer-series-label">Récup</div></div>
+    </div>
+    <div class="timer-controls">
+      <button class="timer-btn-secondary" onclick="prevExercise()">⏮</button>
+      <button class="timer-btn-main" id="timer-play-btn" onclick="toggleTimer()">⏸</button>
+      <button class="timer-btn-secondary" onclick="nextTimerStep()">⏭</button>
+    </div>
+    <div class="timer-next-label">Prochain exercice</div>
+    <div class="timer-next-name" id="timer-next-name"></div>
+    <div class="timer-dots" id="timer-dots"></div>
+  </div>
+</div>
+
+<!-- NUTRITION -->
+
+<div class="screen" id="screen-nutrition">
+  <div class="nutrition-header"><h1>Nutrition 🥗</h1></div>
+  <div class="day-tabs" id="nutrition-tabs"></div>
+  <div class="scroll-content">
+    <div class="nutrition-content">
+      <div class="plate-visual">
+        <div class="plate-title">Ton assiette idéale</div>
+        <div class="plate-diagram">
+          <div class="plate-circle"></div>
+          <div class="plate-legend">
+            <div class="plate-legend-item"><div class="legend-dot" style="background:var(--blue-light)"></div><span><b>1/2</b> Légumes cuits · 200-250g</span></div>
+            <div class="plate-legend-item"><div class="legend-dot" style="background:var(--pink-rose)"></div><span><b>1/4</b> Protéine · 120-150g</span></div>
+            <div class="plate-legend-item"><div class="legend-dot" style="background:var(--cream)"></div><span><b>1/4</b> Féculent · 150g</span></div>
+          </div>
+        </div>
+      </div>
+      <div id="nutrition-day-content"></div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-item" onclick="showScreen('dashboard')"><span class="nav-icon">🏠</span>Accueil</button>
+    <button class="nav-item" onclick="showScreen('planning')"><span class="nav-icon">📅</span>Planning</button>
+    <button class="nav-item active" onclick="showScreen('nutrition')"><span class="nav-icon">🥗</span>Nutrition</button>
+    <button class="nav-item" onclick="showScreen('suivi')"><span class="nav-icon">📊</span>Suivi</button>
+  </div>
+</div>
+
+<!-- SUIVI -->
+
+<div class="screen" id="screen-suivi">
+  <div class="suivi-header"><h1>Mon Suivi 📊</h1><p>Ta régularité = tes résultats 🌸</p></div>
+  <div class="scroll-content">
+    <div class="suivi-content">
+      <div class="streak-card">
+        <div class="streak-flame">🔥</div>
+        <div><div class="streak-num" id="suivi-streak">0</div><div class="streak-label">jours actifs en tout</div></div>
+      </div>
+      <div class="week-grid-card">
+        <div class="section-header"><div class="section-title">Cette semaine</div></div>
+        <div class="week-grid" id="suivi-week-grid"></div>
+      </div>
+      <div class="log-list" id="suivi-log"></div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <button class="nav-item" onclick="showScreen('dashboard')"><span class="nav-icon">🏠</span>Accueil</button>
+    <button class="nav-item" onclick="showScreen('planning')"><span class="nav-icon">📅</span>Planning</button>
+    <button class="nav-item" onclick="showScreen('nutrition')"><span class="nav-icon">🥗</span>Nutrition</button>
+    <button class="nav-item active" onclick="showScreen('suivi')"><span class="nav-icon">📊</span>Suivi</button>
+  </div>
+</div>
+
+<!-- COMPLETION -->
+
+<div class="completion-overlay" id="completion-overlay">
+  <div class="completion-emoji">🎉</div>
+  <div class="completion-title">Séance terminée !</div>
+  <div class="completion-sub">Bravo Manon, tu as tout donné 🌸<br>Tes muscles travaillent déjà pour toi.</div>
+  <button class="completion-btn" onclick="finishSeance()">← Retour à l'accueil</button>
+</div>
+
+<script>
+// ========== SOUND ==========
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+function playBeep(type) {
+  // type: 'work_end' | 'rest_end' | 'seance_end'
+  const configs = {
+    work_end:   [{freq:880, dur:0.15}, {freq:880, dur:0.15}, {freq:1200, dur:0.3}],
+    rest_end:   [{freq:660, dur:0.1}, {freq:880, dur:0.35}],
+    seance_end: [{freq:523, dur:0.2}, {freq:659, dur:0.2}, {freq:784, dur:0.2}, {freq:1047, dur:0.5}],
+  };
+  const seq = configs[type] || configs.work_end;
+  let t = audioCtx.currentTime + 0.05;
+  seq.forEach(({freq, dur}) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.frequency.value = freq;
+    osc.type = 'sine';
+    gain.gain.setValueAtTime(0.6, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.start(t); osc.stop(t + dur);
+    t += dur + 0.05;
+  });
+}
+
+function unlockAudio() {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  document.removeEventListener('touchstart', unlockAudio);
+}
+document.addEventListener('touchstart', unlockAudio);
+
+// ========== DATA ==========
+const DAYS_FR = ['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+
+const weekProgram = [
+  {type:'sport', seanceIdx:0, label:'Séance A', name:'Fessier & Hanches', meta:'6 exercices · 45 min · Élastique', badge:'badge-sport'},
+  {type:'rest',  seanceIdx:-1, label:'Repos actif', name:'Marche douce 20-30 min', meta:'Récupération légère', badge:'badge-rest'},
+  {type:'sport', seanceIdx:2, label:'Séance B', name:'Taille & Ventre', meta:'6 exercices · 40 min · Tapis', badge:'badge-sport'},
+  {type:'rest',  seanceIdx:-1, label:'Repos actif', name:'Stretching 15 min', meta:'Souplesse + récupération', badge:'badge-rest'},
+  {type:'sport', seanceIdx:4, label:'Séance C', name:'Dos & Posture', meta:'6 exercices · 40 min · Élastique', badge:'badge-sport'},
+  {type:'sport', seanceIdx:5, label:'Séance D', name:'Full Body Pilates', meta:'6 exercices · 35 min · Tapis', badge:'badge-pilates'},
+  {type:'rest',  seanceIdx:-1, label:'Repos complet', name:'Meal prep + repos 🌿', meta:'Prépare ta semaine', badge:'badge-rest'},
+];
+
+const seances = [
+  { tag:'Lundi · Séance A', title:'Fessier & Hanches', duration:'45 min', count:'6 exercices', equipment:'Élastique moyen/fort',
+    exercises:[
+      {name:'Glute Bridge', sets:4, duration:60, rest:45, desc:'Allongée sur le dos, genoux fléchis, pieds à plat. Élastique au-dessus des genoux. Monte le bassin en serrant fort les fessiers, tiens 2 secondes en haut, redescends sans poser les fesses.', tip:'⚠️ Pousse bien les genoux vers l\'extérieur contre l\'élastique.'},
+      {name:'Donkey Kick', sets:4, duration:60, rest:45, desc:'À 4 pattes, dos plat. Élastique autour des chevilles. Jambe à 90°, monte le pied vers le plafond en contractant le fessier, descends sans toucher le sol.', tip:'⚠️ Ne creuse pas le dos — garde le ventre légèrement rentré.'},
+      {name:'Hydrant', sets:3, duration:60, rest:45, desc:'À 4 pattes, élastique au-dessus des genoux. Ouvre la jambe sur le côté, tiens 1 seconde en haut, redescends lentement.', tip:'⚠️ Ne penche pas le buste du côté opposé.'},
+      {name:'Abduction latérale allongée', sets:3, duration:60, rest:45, desc:'Allongée sur le côté, jambes tendues. Élastique au-dessus des genoux. Lève la jambe du dessus lentement, tiens 2 sec, redescends en contrôlant.', tip:'⚠️ Contrôle bien la descente — c\'est là que le muscle se construit.'},
+      {name:'Coquillage', sets:3, duration:60, rest:45, desc:'Allongée sur le côté, genoux fléchis à 90°, pieds superposés. Élastique au-dessus des genoux. Ouvre le genou du dessus vers le plafond, referme lentement.', tip:'⚠️ Les pieds restent collés — seul le genou bouge.'},
+      {name:'Hip Thrust unilatéral', sets:3, duration:35, rest:45, desc:'Allongée sur le dos, une jambe tendue vers le plafond, l\'autre pied à plat. Monte et descends le bassin sur une seule jambe.', tip:'⚠️ Garde le bassin stable — ne laisse pas la hanche tomber.'},
+    ]},
+  {tag:'Mardi · Repos', title:'Marche douce', duration:'20-30 min', count:'Repos actif', equipment:'Dehors', exercises:[]},
+  { tag:'Mercredi · Séance B', title:'Taille & Ventre', duration:'40 min', count:'6 exercices', equipment:'Tapis uniquement',
+    exercises:[
+      {name:'Gainage latéral avec dip', sets:4, duration:45, rest:45, desc:'En planche latérale sur le coude et le pied. Descends la hanche vers le sol, remonte en contractant le côté.', tip:'⚠️ Corps en ligne droite — ne laisse pas les hanches partir en avant.'},
+      {name:'Crunch oblique lent', sets:4, duration:45, rest:45, desc:'Allongée sur le dos, mains derrière la tête. Monte en amenant le coude droit vers le genou gauche, redescends lentement.', tip:'⚠️ Ne tire pas sur le cou.'},
+      {name:'Dead Bug', sets:3, duration:30, rest:45, desc:'Allongée sur le dos, bras vers le plafond, jambes à 90°. Descends simultanément le bras droit et la jambe gauche. Change de côté.', tip:'⚠️ Le bas du dos doit rester collé au sol.'},
+      {name:'Russian Twist lent', sets:3, duration:60, rest:45, desc:'Assise, genoux fléchis, dos incliné. Mains jointes, tourne le buste à droite puis à gauche lentement.', tip:'⚠️ Ce sont les épaules qui tournent, pas les hanches.'},
+      {name:'Leg Lower', sets:3, duration:45, rest:60, desc:'Allongée sur le dos, jambes tendues vers le plafond. Descends les deux jambes lentement sans les poser. Arrête quand le dos veut se décoller.', tip:'⚠️ Bas du dos collé au sol en permanence.'},
+      {name:'Planche frontale tenue', sets:4, duration:30, rest:45, desc:'Sur les coudes, corps parfaitement droit. Ventre rentré, fessiers contractés.', tip:'⚠️ Pense à "allonger" tout le corps.'},
+    ]},
+  {tag:'Jeudi · Repos', title:'Stretching', duration:'15 min', count:'Repos actif', equipment:'Tapis', exercises:[]},
+  { tag:'Vendredi · Séance C', title:'Dos & Posture', duration:'40 min', count:'6 exercices', equipment:'Élastique léger/moyen',
+    exercises:[
+      {name:'Superman alterné', sets:4, duration:35, rest:45, desc:'Allongée sur le ventre, bras tendus devant. Lève simultanément le bras droit et la jambe gauche, tiens 2 sec. Change de côté.', tip:'⚠️ Regarde le sol — ne relève pas la tête.'},
+      {name:'Bird-Dog', sets:3, duration:35, rest:45, desc:'À 4 pattes, dos plat. Tends le bras droit et la jambe gauche, tiens 3 sec. Change de côté.', tip:'⚠️ Imagine un verre d\'eau sur ton dos.'},
+      {name:'Pull élastique en W', sets:4, duration:45, rest:45, desc:'Debout, élastique à deux mains. Tire les coudes en arrière, forme un W. Serre les omoplates, relâche lentement.', tip:'⚠️ Coudes à hauteur des épaules — pas plus haut.'},
+      {name:'Pull élastique vertical', sets:3, duration:45, rest:45, desc:'Élastique accroché en hauteur. Tire vers le bas et vers les hanches, coudes le long du corps.', tip:'⚠️ Garde les épaules basses et détendues.'},
+      {name:'Extension dorsale au sol', sets:3, duration:45, rest:45, desc:'Allongée sur le ventre, mains dans le dos. Soulève doucement le buste en contractant le dos, redescends lentement.', tip:'⚠️ Mouvement petit et contrôlé.'},
+      {name:'Gainage latéral tenu', sets:4, duration:30, rest:30, desc:'Planche latérale sur le coude, corps droit. Tiens la position en respirant normalement.', tip:'⚠️ Empile les pieds ou pose le genou du bas si trop difficile.'},
+    ]},
+  { tag:'Samedi · Séance D', title:'Full Body Pilates', duration:'35 min', count:'6 exercices', equipment:'Tapis uniquement',
+    exercises:[
+      {name:'Roll-Up', sets:3, duration:25, rest:45, desc:'Allongée sur le dos, bras au-dessus de la tête. Monte vertèbre par vertèbre jusqu\'en position assise, redescends de même.', tip:'⚠️ Aide-toi des mains sur les cuisses si besoin.'},
+      {name:'Leg Circle', sets:3, duration:30, rest:30, desc:'Allongée, une jambe vers le plafond. Trace des cercles — 5 dans un sens, 5 dans l\'autre. Bassin stable.', tip:'⚠️ Petits cercles contrôlés.'},
+      {name:'Single Leg Stretch', sets:3, duration:60, rest:45, desc:'Allongée, tête et épaules décollées, une jambe à 45°, l\'autre pliée. Alterne les jambes de façon fluide.', tip:'⚠️ Ventre rentré pendant tout l\'exercice.'},
+      {name:'Side Kick', sets:3, duration:30, rest:45, desc:'Allongée sur le côté. Jambe du dessus : coup de pied vers l\'avant puis vers l\'arrière, lentement et contrôlé.', tip:'⚠️ Buste immobile — seule la jambe bouge.'},
+      {name:'Spine Stretch', sets:2, duration:25, rest:30, desc:'Assise, jambes tendues. Inspire, puis en expirant penche le buste vers l\'avant en rentrant le ventre. Tiens 3 sec.', tip:'⚠️ Grandis avant de te pencher.'},
+      {name:'Swan Dive', sets:3, duration:25, rest:30, desc:'Allongée sur le ventre, mains sous les épaules. Pousse pour soulever le buste, regard vers le haut. Tiens 3 sec.', tip:'⚠️ Épaules basses, loin des oreilles.'},
+    ]},
+  {tag:'Dimanche · Repos', title:'Repos complet', duration:'—', count:'Repos', equipment:'Cuisine !', exercises:[]},
+];
+
+// Semaine 1 : menus prédéfinis
+const week1Meals = {
+  0:[
+    {time:'13h00',name:'Déjeuner',icon:'☀️',ingredients:[{emoji:'🍗',name:'Poulet rôti aux herbes',qty:'120-150g'},{emoji:'🍚',name:'Riz basmati cuit',qty:'150g'},{emoji:'🥦',name:'Brocoli vapeur',qty:'200-250g'},{emoji:'🫒',name:'Huile d\'olive',qty:'1 c.à.s.'}]},
+    {time:'17h30',name:'Collation',icon:'🌸',ingredients:[{emoji:'🥛',name:'Yaourt nature',qty:'1 pot'},{emoji:'🫐',name:'Myrtilles',qty:'1 poignée'},{emoji:'🌰',name:'Amandes',qty:'5 pièces'}]},
+    {time:'20h30',name:'Dîner',icon:'🌙',ingredients:[{emoji:'🐟',name:'Saumon vapeur',qty:'120-150g'},{emoji:'🍠',name:'Patate douce rôtie',qty:'150-180g'},{emoji:'🥬',name:'Épinards à l\'ail',qty:'200g'},{emoji:'🍋',name:'Citron + gingembre',qty:'au goût'}]},
+  ],
+  1:[
+    {time:'13h00',name:'Déjeuner',icon:'☀️',ingredients:[{emoji:'🦃',name:'Blanc de dinde poêlé',qty:'120-150g'},{emoji:'🍚',name:'Riz basmati',qty:'150g'},{emoji:'🫑',name:'Poivrons rôtis',qty:'200g'},{emoji:'🌿',name:'Cumin + herbes',qty:'au goût'}]},
+    {time:'17h30',name:'Collation',icon:'🌸',ingredients:[{emoji:'🍌',name:'Banane',qty:'1 pièce'},{emoji:'🥜',name:'Purée d\'amande',qty:'1 c.à.s.'}]},
+    {time:'20h30',name:'Dîner',icon:'🌙',ingredients:[{emoji:'🥚',name:'Œufs mollets',qty:'2 pièces'},{emoji:'🥕',name:'Soupe carotte-fenouil',qty:'1 bol'},{emoji:'🍞',name:'Pain de seigle',qty:'1 tranche'}]},
+  ],
+  2:[
+    {time:'13h00',name:'Déjeuner',icon:'☀️',ingredients:[{emoji:'🐟',name:'Cabillaud au four',qty:'120-150g'},{emoji:'🍠',name:'Patate douce rôtie',qty:'150-180g'},{emoji:'🥦',name:'Brocoli vapeur',qty:'200g'},{emoji:'🥛',name:'Sauce yaourt-citron',qty:'2 c.à.s.'}]},
+    {time:'17h30',name:'Collation',icon:'🌸',ingredients:[{emoji:'🥛',name:'Yaourt nature',qty:'1 pot'},{emoji:'🍫',name:'Chocolat noir 70%',qty:'1 carré'},{emoji:'🌰',name:'Noix',qty:'5 pièces'}]},
+    {time:'20h30',name:'Dîner',icon:'🌙',ingredients:[{emoji:'🍗',name:'Poulet effiloché',qty:'120-150g'},{emoji:'🍚',name:'Riz basmati',qty:'150g'},{emoji:'🥬',name:'Épinards sautés ail',qty:'200g'}]},
+  ],
+  3:[
+    {time:'13h00',name:'Déjeuner',icon:'☀️',ingredients:[{emoji:'🐟',name:'Thon au naturel',qty:'120g'},{emoji:'🍚',name:'Riz basmati',qty:'150g'},{emoji:'🍅',name:'Tomates cerises cuites',qty:'100g'},{emoji:'🥚',name:'Œuf dur',qty:'1 pièce'}]},
+    {time:'17h30',name:'Collation',icon:'🌸',ingredients:[{emoji:'🍌',name:'Banane',qty:'1 pièce'},{emoji:'🥛',name:'Lait végétal',qty:'150ml'},{emoji:'🌱',name:'Graines de lin',qty:'1 c.à.s.'}]},
+    {time:'20h30',name:'Dîner',icon:'🌙',ingredients:[{emoji:'🍗',name:'Blanc de poulet',qty:'120-150g'},{emoji:'🥕',name:'Soupe carotte-gingembre',qty:'1 bol'},{emoji:'🍞',name:'Pain de seigle',qty:'1 tranche'}]},
+  ],
+  4:[
+    {time:'13h00',name:'Déjeuner',icon:'☀️',ingredients:[{emoji:'🐟',name:'Saumon poché',qty:'120-150g'},{emoji:'🍠',name:'Patate douce',qty:'150-180g'},{emoji:'🫘',name:'Haricots verts cuits',qty:'200g'},{emoji:'🍋',name:'Sauce moutarde-citron',qty:'1 c.à.s.'}]},
+    {time:'17h30',name:'Collation',icon:'🌸',ingredients:[{emoji:'🥛',name:'Yaourt nature',qty:'1 pot'},{emoji:'🫐',name:'Fruits rouges',qty:'1 poignée'},{emoji:'🌰',name:'Amandes',qty:'5 pièces'}]},
+    {time:'20h30',name:'Dîner',icon:'🌙',ingredients:[{emoji:'🦃',name:'Dinde poêlée',qty:'120-150g'},{emoji:'🍚',name:'Riz basmati',qty:'150g'},{emoji:'🥕',name:'Carottes rôties',qty:'200g'}]},
+  ],
+  5:[
+    {time:'13h00',name:'Déjeuner',icon:'☀️',ingredients:[{emoji:'🦃',name:'Dinde poêlée',qty:'120-150g'},{emoji:'🍠',name:'Patate douce',qty:'150-180g'},{emoji:'🥕',name:'Carottes vapeur',qty:'200g'},{emoji:'🌿',name:'Cumin',qty:'au goût'}]},
+    {time:'17h30',name:'Collation',icon:'🌸',ingredients:[{emoji:'🍌',name:'Banane mixée',qty:'1 pièce'},{emoji:'🫐',name:'Myrtilles',qty:'1 poignée'},{emoji:'🌱',name:'Graines de chia',qty:'1 c.à.s.'}]},
+    {time:'20h30',name:'Dîner',icon:'🌙',ingredients:[{emoji:'🥚',name:'Omelette aux herbes',qty:'3 œufs'},{emoji:'🫑',name:'Légumes rôtis',qty:'200g'},{emoji:'🍚',name:'Riz basmati',qty:'150g'}]},
+  ],
+  6:[
+    {time:'13h00',name:'Déjeuner',icon:'☀️',ingredients:[{emoji:'🐟',name:'Poisson blanc',qty:'120-150g'},{emoji:'🍠',name:'Patate douce',qty:'150-180g'},{emoji:'🥬',name:'Épinards sautés ail',qty:'200g'}]},
+    {time:'17h30',name:'Collation',icon:'🌸',ingredients:[{emoji:'🥛',name:'Yaourt nature',qty:'1 pot'},{emoji:'🥜',name:'Purée d\'amande',qty:'1 c.à.s.'},{emoji:'🍎',name:'Fruit de saison',qty:'1 pièce'}]},
+    {time:'20h30',name:'Dîner léger',icon:'🌙',ingredients:[{emoji:'🍲',name:'Bouillon de légumes',qty:'1 bol'},{emoji:'🍗',name:'Poulet effiloché',qty:'100g'},{emoji:'🍚',name:'Riz basmati',qty:'100g'}]},
+  ],
+};
+
+// Listes d'aliments par catégorie pour le food builder
+const foodLibrary = {
+  proteines: {
+    label:'🍗 Protéines', emoji:'🍗',
+    items:['Poulet','Dinde','Saumon','Cabillaud','Thon','Crevettes','Œufs','Tofu','Sardines','Maquereau']
+  },
+  legumes: {
+    label:'🥦 Légumes', emoji:'🥦',
+    items:['Brocoli','Haricots verts','Épinards','Carottes','Poivrons','Asperges','Courgette','Chou-fleur','Fenouil','Concombre cuit']
+  },
+  feculents: {
+    label:'🍚 Féculents', emoji:'🍚',
+    items:['Riz basmati','Patate douce','Lentilles corail','Pois chiches','Pain de seigle','Quinoa','Pomme de terre']
+  },
+  graisses: {
+    label:'🫒 Bonnes huiles & graisses', emoji:'🫒',
+    items:['Huile d\'olive','Avocat','Amandes','Noix','Graines de lin','Graines de chia','Purée d\'amande']
+  },
+  collation: {
+    label:'🌸 Collation', emoji:'🌸',
+    items:['Yaourt nature','Banane','Myrtilles','Fraises','Chocolat noir 70%','Noix','Amandes','Kéfir','Fruit de saison']
+  },
+};
+
+const mealSlots = [
+  {time:'13h00', name:'Déjeuner', icon:'☀️', cats:['proteines','legumes','feculents','graisses']},
+  {time:'17h30', name:'Collation', icon:'🌸', cats:['collation']},
+  {time:'20h30', name:'Dîner', icon:'🌙', cats:['proteines','legumes','feculents','graisses']},
+];
+
+// ========== STORAGE ==========
+function save(k,v){try{localStorage.setItem('manon_'+k,JSON.stringify(v));}catch(e){}}
+function load(k,d){try{const v=localStorage.getItem('manon_'+k);return v!==null?JSON.parse(v):d;}catch(e){return d;}}
+
+let state = {
+  startDate:   load('startDate', null),
+  seancesDone: load('seancesDone', {}),
+  mealsDone:   load('mealsDone', {}),
+  activeDays:  load('activeDays', {}),
+  rituals:     load('rituals', {}),
+  customMeals: load('customMeals', {}),   // {"YYYY-MM-DD-mealIdx": [{cat,item}]}
+  customFoods: load('customFoods', {}),   // {cat: [extra items]}
+};
+
+if (!state.startDate) { state.startDate = today(); save('startDate', state.startDate); }
+
+function today(){ return new Date().toISOString().split('T')[0]; }
+function getTodayWeekdayIdx(){ return (new Date().getDay()+6)%7; }
+function getWeekStartDate(){ const n=new Date(), d=(n.getDay()+6)%7, s=new Date(n); s.setDate(n.getDate()-d); return s; }
+function dateOfWeekday(i){ const s=getWeekStartDate(), d=new Date(s); d.setDate(s.getDate()+i); return d.toISOString().split('T')[0]; }
+function weekdayIndex(dateStr){ const d=new Date(dateStr+'T12:00:00'); return (d.getDay()+6)%7; }
+function formatDate(dateStr){ return new Date(dateStr+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}); }
+function getWeekNumber(dateStr){
+  const start=new Date(state.startDate+'T12:00:00');
+  const d=new Date(dateStr+'T12:00:00');
+  return Math.min(12, Math.floor((d-start)/(7*86400000))+1);
+}
+function isWeek1(dateStr){ return getWeekNumber(dateStr)===1; }
+
+// ========== NAV ==========
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const m={dashboard:0,planning:1,nutrition:2,suivi:3};
+  if(m[name]!==undefined) document.querySelectorAll('.nav-item')[m[name]].classList.add('active');
+  if(name==='dashboard') renderDashboard();
+  if(name==='planning') renderPlanning();
+  if(name==='nutrition') renderNutritionScreen();
+  if(name==='suivi') renderSuivi();
+}
+
+// ========== GREETING ==========
+function getGreeting(){ const h=new Date().getHours(); return h<12?'Bonjour 🌸':h<18?'Bon après-midi 🌸':'Bonsoir 🌙'; }
+
+// ========== DASHBOARD ==========
+function renderDashboard(){
+  document.getElementById('dash-greeting').textContent = getGreeting();
+  document.getElementById('dash-date').textContent = new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+  const todayIdx = getTodayWeekdayIdx();
+  const letters = ['L','M','M','J','V','S','D'];
+  document.getElementById('week-days-row').innerHTML = letters.map((l,i)=>{
+    const dateStr=dateOfWeekday(i), prog=weekProgram[i];
+    const isDone=state.seancesDone[dateStr], isToday=i===todayIdx, isPast=i<todayIdx;
+    let cls='day-pill ', icon='';
+    if(isToday){cls+='today';icon='•';}
+    else if(isDone){cls+='done';icon='✓';}
+    else if(prog.type==='rest'&&isPast){cls+='rest';icon='🧘';}
+    else if(isPast){cls+='skipped';icon='—';}
+    else{cls+='future';icon=prog.type==='sport'?'💪':'🌿';}
+    const click=prog.type==='sport'?`onclick="goToSeance(${prog.seanceIdx})"` :'';
+    return `<div class="${cls}" ${click}><div class="day-letter">${l}</div><div class="day-dot">${icon}</div></div>`;
+  }).join('');
+
+  const weekStart=getWeekStartDate().toISOString().split('T')[0];
+  const seancesWeek=Object.keys(state.seancesDone).filter(d=>d>=weekStart).length;
+  const totalActive=Object.keys(state.activeDays).length;
+  document.getElementById('stat-seances').textContent=seancesWeek;
+  document.getElementById('stat-streak').textContent=totalActive;
+
+  const todayStr=today(), todayMeals=week1Meals[todayIdx]||[];
+  const doneMeals=todayMeals.filter((_,mi)=>state.mealsDone[todayStr+'-'+mi]).length;
+  document.getElementById('stat-repas').textContent=(todayMeals.length>0?Math.round(doneMeals/todayMeals.length*100):0)+'%';
+
+  const startD=new Date(state.startDate+'T12:00:00');
+  const sem=Math.min(12,Math.floor((new Date()-startD)/(7*86400000))+1);
+  document.getElementById('stat-semaine').textContent='S'+sem;
+
+  const todayProg=weekProgram[todayIdx];
+  const ts=document.getElementById('dash-today-section');
+  if(todayProg.type==='sport'){
+    const done=state.seancesDone[today()];
+    ts.innerHTML=`<div class="dash-today-card" onclick="goToSeance(${todayProg.seanceIdx})">
+      <div class="today-tag">📍 Aujourd'hui — ${DAYS_FR[todayIdx]}</div>
+      <div class="today-title">${todayProg.label} — ${todayProg.name}</div>
+      <div class="today-meta">${todayProg.meta}</div>
+      ${done?'<div style="margin-top:14px;color:var(--blue-deep);font-size:0.9rem;">✅ Séance terminée ! Bravo 🌸</div>':'<button class="today-cta">▶ Commencer la séance</button>'}
+    </div>`;
+  } else {
+    ts.innerHTML=`<div class="dash-rest-card"><div class="rest-emoji">🌿</div><div class="rest-title">${todayProg.name}</div><div class="rest-sub">${todayProg.meta}</div></div>`;
+  }
+
+  // Rituals
+  ['ritual-0','ritual-1','ritual-2','ritual-3'].forEach((id,i)=>{
+    const el=document.getElementById(id);
+    if(el) el.textContent = state.rituals[today()+'-'+i] ? '✅' : '⬜';
+  });
+
+  // Meals preview
+  const colors=['var(--blue-mid)','var(--pink-rose)','var(--blue-light)'];
+  document.getElementById('dash-meals-preview').innerHTML=todayMeals.map((m,mi)=>{
+    const done=state.mealsDone[today()+'-'+mi];
+    return `<div class="meal-row">
+      <div class="meal-time">${m.time}</div>
+      <div class="meal-dot" style="background:${colors[mi%3]}"></div>
+      <div class="meal-name">${m.name}</div>
+      <div class="meal-check" onclick="toggleDashMeal(${mi},this)">${done?'✅':'⬜'}</div>
+    </div>`;
+  }).join('')||'<div style="color:var(--text-light);font-size:0.85rem;padding:8px 0">Aucun repas défini.</div>';
+}
+
+function toggleRitual(i, el){
+  const k=today()+'-'+i;
+  state.rituals[k]=!state.rituals[k];
+  save('rituals',state.rituals);
+  el.textContent=state.rituals[k]?'✅':'⬜';
+}
+
+function toggleDashMeal(mi,el){
+  const k=today()+'-'+mi;
+  state.mealsDone[k]=!state.mealsDone[k];
+  save('mealsDone',state.mealsDone);
+  el.textContent=state.mealsDone[k]?'✅':'⬜';
+}
+
+// ========== PLANNING ==========
+function renderPlanning(){
+  const todayIdx=getTodayWeekdayIdx();
+  document.getElementById('plan-list').innerHTML=weekProgram.map((prog,i)=>{
+    const dateStr=dateOfWeekday(i);
+    const isDone=state.seancesDone[dateStr], isToday=i===todayIdx, isPast=i<todayIdx;
+    const icon=isDone?'✅':isToday?'▶️':prog.type==='rest'?'🌿':isPast?'❌':'⏳';
+    const click=prog.type==='sport'?`onclick="goToSeance(${prog.seanceIdx})"` :'';
+    const border=isToday?'card-today':'';
+    const days=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+    return `<div class="plan-day-card ${border}" ${click}>
+      <div class="plan-day-inner">
+        <div class="plan-day-badge ${prog.badge}"><span class="badge-letter">${days[i]}</span><span class="badge-num">${i+1}</span></div>
+        <div class="plan-day-info">
+          <div class="plan-day-type" ${isToday?'style="color:var(--pink-rose)"':''}>${isToday?'Aujourd\'hui · ':''}${prog.label}</div>
+          <div class="plan-day-name">${prog.name}</div>
+          <div class="plan-day-meta">${prog.meta}</div>
+        </div>
+        <div class="plan-day-status">${icon}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ========== SÉANCE ==========
+let currentSeanceIndex=-1;
+function goToSeance(idx){
+  currentSeanceIndex=idx;
+  const s=seances[idx];
+  document.getElementById('seance-tag').textContent=s.tag;
+  document.getElementById('seance-title').textContent=s.title;
+  document.getElementById('seance-duration').textContent=s.duration;
+  document.getElementById('seance-excount').textContent=s.count;
+  document.getElementById('seance-equip').textContent=s.equipment;
+  const btn=document.getElementById('start-btn');
+  if(s.exercises.length===0){
+    document.getElementById('seance-exercise-list').innerHTML='<div style="padding:24px;text-align:center;color:var(--text-light);">Jour de repos actif 🌿<br><br>Profite pour une marche ou du stretching.</div>';
+    btn.style.display='none';
+  } else {
+    btn.style.display='flex';
+    document.getElementById('seance-exercise-list').innerHTML=s.exercises.map((ex,i)=>`
+      <div class="exercise-card" id="ex-${i}" onclick="toggleEx(${i})">
+        <div class="exercise-header">
+          <div class="exercise-num">${i+1}</div>
+          <div class="exercise-info"><div class="exercise-name">${ex.name}</div><div class="exercise-sets">${ex.sets} séries · ${ex.duration}s · Récup ${ex.rest}s</div></div>
+          <div class="exercise-arrow">▾</div>
+        </div>
+        <div class="exercise-detail">
+          <div class="exercise-detail-grid">
+            <div class="detail-chip"><div class="detail-chip-label">Séries</div><div class="detail-chip-value">${ex.sets}</div></div>
+            <div class="detail-chip"><div class="detail-chip-label">Durée</div><div class="detail-chip-value">${ex.duration}s</div></div>
+            <div class="detail-chip"><div class="detail-chip-label">Récup</div><div class="detail-chip-value">${ex.rest}s</div></div>
+            <div class="detail-chip"><div class="detail-chip-label">Timer</div><div class="detail-chip-value">⏱ Auto</div></div>
+          </div>
+          <div class="exercise-desc">${ex.desc}</div>
+          <div class="exercise-tip">${ex.tip}</div>
+        </div>
+      </div>`).join('');
+  }
+  showScreen('seance');
+}
+function toggleEx(i){ document.getElementById('ex-'+i).classList.toggle('open'); }
+
+// ========== TIMER ==========
+const CIRC=603;
+let timerInterval=null, timerRunning=false;
+let timerExIdx=0, timerSeries=1, timerPhase='work', timeLeft=0, totalTime=0;
+
+function startTimer(){
+  if(audioCtx.state==='suspended') audioCtx.resume();
+  timerExIdx=0; timerSeries=1; timerPhase='work';
+  const s=seances[currentSeanceIndex];
+  document.getElementById('timer-dots').innerHTML=s.exercises.map((_,i)=>`<div class="timer-dot ${i===0?'active':''}" id="tdot-${i}"></div>`).join('');
+  loadTimerStep();
+  showScreen('timer');
+  timerRunning=true;
+  document.getElementById('timer-play-btn').textContent='⏸';
+  clearInterval(timerInterval);
+  timerInterval=setInterval(tickTimer,1000);
+}
+
+function loadTimerStep(){
+  const s=seances[currentSeanceIndex], ex=s.exercises[timerExIdx];
+  if(!ex){ endSeance(); return; }
+  document.getElementById('timer-progress').textContent=`Exercice ${timerExIdx+1} sur ${s.exercises.length}`;
+  document.getElementById('timer-exercise-name').textContent=ex.name;
+  document.getElementById('timer-series-current').textContent=timerSeries;
+  document.getElementById('timer-reps').textContent=ex.duration+'s';
+  document.getElementById('timer-rest-display').textContent=ex.rest+'s';
+  const nx=s.exercises[timerExIdx+1];
+  document.getElementById('timer-next-name').textContent=nx?nx.name:'🎉 Fin de séance !';
+  if(timerPhase==='work'){
+    document.getElementById('timer-phase').textContent=`Série ${timerSeries} sur ${ex.sets}`;
+    timeLeft=totalTime=ex.duration;
+    document.getElementById('timer-label').textContent='secondes';
+  } else {
+    document.getElementById('timer-phase').textContent='⏸ Récupération';
+    timeLeft=totalTime=ex.rest;
+    document.getElementById('timer-label').textContent='récupération';
+  }
+  updateTimerDisplay();
+  s.exercises.forEach((_,i)=>{
+    const d=document.getElementById('tdot-'+i);
+    if(d) d.className='timer-dot'+(i<timerExIdx?' done':i===timerExIdx?' active':'');
+  });
+}
+
+function tickTimer(){
+  if(!timerRunning) return;
+  if(timeLeft>0){ timeLeft--; updateTimerDisplay(); }
+  else { advanceTimer(); }
+}
+
+function advanceTimer(){
+  const s=seances[currentSeanceIndex], ex=s.exercises[timerExIdx];
+  if(!ex){ endSeance(); return; }
+  if(timerPhase==='work'){
+    playBeep('work_end');
+    if(timerSeries<ex.sets){ timerPhase='rest'; }
+    else { timerExIdx++; timerSeries=1; timerPhase='work'; if(timerExIdx>=s.exercises.length){ endSeance(); return; } }
+  } else {
+    playBeep('rest_end');
+    timerSeries++; timerPhase='work';
+  }
+  loadTimerStep();
+}
+
+function nextTimerStep(){ advanceTimer(); }
+
+function updateTimerDisplay(){
+  document.getElementById('timer-display').textContent=timeLeft;
+  const offset=CIRC*(1-timeLeft/Math.max(totalTime,1));
+  document.getElementById('timer-circle').style.strokeDashoffset=offset;
+  document.getElementById('timer-circle').style.stroke=timerPhase==='work'?'var(--pink-rose)':'var(--blue-light)';
+}
+
+function prevExercise(){
+  if(timerExIdx>0){ timerExIdx--; timerSeries=1; timerPhase='work'; loadTimerStep(); }
+}
+function toggleTimer(){
+  timerRunning=!timerRunning;
+  document.getElementById('timer-play-btn').textContent=timerRunning?'⏸':'▶';
+}
+function stopTimer(){ clearInterval(timerInterval); timerRunning=false; showScreen('seance'); }
+
+function endSeance(){
+  clearInterval(timerInterval); timerRunning=false;
+  playBeep('seance_end');
+  state.seancesDone[today()]=true;
+  state.activeDays[today()]='sport';
+  save('seancesDone',state.seancesDone);
+  save('activeDays',state.activeDays);
+  document.getElementById('completion-overlay').classList.add('open');
+}
+function finishSeance(){
+  document.getElementById('completion-overlay').classList.remove('open');
+  showScreen('dashboard');
+}
+
+// ========== NUTRITION ==========
+let currentNutDay=getTodayWeekdayIdx();
+
+function renderNutritionScreen(){
+  currentNutDay=getTodayWeekdayIdx();
+  const todayIdx=getTodayWeekdayIdx();
+  document.getElementById('nutrition-tabs').innerHTML=DAYS_FR.map((d,i)=>{
+    const isToday=i===todayIdx;
+    return `<button class="day-tab ${i===currentNutDay?'active':''} ${isToday?'today-tab':''}" onclick="selectNutDay(${i},this)">${d.slice(0,3)}${isToday?' ✦':''}</button>`;
+  }).join('');
+  renderNutritionDay(currentNutDay);
+}
+
+function selectNutDay(idx,btn){
+  currentNutDay=idx;
+  document.querySelectorAll('.day-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  renderNutritionDay(idx);
+}
+
+function renderNutritionDay(idx){
+  const dateStr=dateOfWeekday(idx);
+  const week1=isWeek1(dateStr);
+  const container=document.getElementById('nutrition-day-content');
+
+  if(week1){
+    // Menus fixes semaine 1
+    const meals=week1Meals[idx]||[];
+    container.innerHTML=meals.map((meal,mi)=>{
+      const key=dateStr+'-'+mi, done=state.mealsDone[key];
+      return `<div class="meal-card">
+        <div class="meal-card-header" onclick="toggleMealCard('mc-${idx}-${mi}')">
+          <div class="meal-time-badge">${meal.time}</div>
+          <div class="meal-card-title">${meal.icon} ${meal.name}</div>
+          <div class="meal-card-done">${done?'✅':'▾'}</div>
+        </div>
+        <div class="meal-card-body" id="mc-${idx}-${mi}">
+          <div class="ingredient-list">
+            ${meal.ingredients.map(ing=>`<div class="ingredient-row"><div class="ingredient-emoji">${ing.emoji}</div><div><div class="ingredient-name">${ing.name}</div><div class="ingredient-qty">${ing.qty}</div></div></div>`).join('')}
+          </div>
+          <button class="meal-done-btn ${done?'done':''}" onclick="toggleMealDone('${key}',this,'mc-${idx}-${mi}',${idx},${mi})">
+            ${done?'✅ Repas validé !':'✓ Marquer comme mangé'}
+          </button>
+        </div>
+      </div>`;
+    }).join('');
+  } else {
+    // Food builder semaines 2+
+    container.innerHTML=mealSlots.map((slot,mi)=>{
+      const key=dateStr+'-'+mi, done=state.mealsDone[key];
+      const saved=state.customMeals[key]||[];
+      return `<div class="meal-card">
+        <div class="meal-card-header" onclick="toggleMealCard('mc-${idx}-${mi}')">
+          <div class="meal-time-badge">${slot.time}</div>
+          <div class="meal-card-title">${slot.icon} ${slot.name}</div>
+          <div class="meal-card-done">${done?'✅':'▾'}</div>
+        </div>
+        <div class="meal-card-body" id="mc-${idx}-${mi}">
+          ${saved.length>0?`<div class="saved-meal-display">
+            ${saved.map((it,si)=>`<div class="saved-item">
+              <span>${foodLibrary[it.cat]?.emoji||'🍽️'} ${it.item}</span>
+              <span class="saved-item-remove" onclick="removeSavedItem('${key}',${si},${idx},${mi})">✕</span>
+            </div>`).join('')}
+          </div>`:''}
+          <div class="food-builder">
+            ${slot.cats.map(cat=>`
+              <div class="food-cat">
+                <div class="food-cat-title">${foodLibrary[cat].label}</div>
+                <div class="food-chips">
+                  ${[...foodLibrary[cat].items,...(state.customFoods[cat]||[])].map(item=>{
+                    const sel=saved.some(s=>s.item===item&&s.cat===cat);
+                    return `<div class="food-chip ${sel?'selected':''}" onclick="toggleFoodChip(this,'${key}','${cat}','${item}',${idx},${mi})">${item}</div>`;
+                  }).join('')}
+                </div>
+                <div class="add-food-row">
+                  <input class="add-food-input" id="add-${key}-${cat}" placeholder="Ajouter un aliment...">
+                  <button class="add-food-btn" onclick="addCustomFood('${key}','${cat}',${idx},${mi})">+</button>
+                </div>
+              </div>`).join('')}
+          </div>
+          <button class="save-meal-btn" onclick="validateMeal('${key}',${idx},${mi})">
+            ${done?'✅ Repas validé !':'✓ Valider ce repas'}
+          </button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+}
+
+function toggleMealCard(id){
+  const el=document.getElementById(id);
+  el.classList.toggle('open');
+}
+function toggleMealDone(key,btn,bodyId,idx,mi){
+  state.mealsDone[key]=!state.mealsDone[key];
+  save('mealsDone',state.mealsDone);
+  btn.classList.toggle('done',state.mealsDone[key]);
+  btn.textContent=state.mealsDone[key]?'✅ Repas validé !':'✓ Marquer comme mangé';
+  const h=btn.closest('.meal-card').querySelector('.meal-card-done');
+  if(h) h.textContent=state.mealsDone[key]?'✅':'▾';
+}
+function validateMeal(key,idx,mi){
+  state.mealsDone[key]=!state.mealsDone[key];
+  save('mealsDone',state.mealsDone);
+  renderNutritionDay(idx);
+}
+function toggleFoodChip(el,key,cat,item,idx,mi){
+  const saved=state.customMeals[key]||[];
+  const exists=saved.findIndex(s=>s.item===item&&s.cat===cat);
+  if(exists>=0) saved.splice(exists,1);
+  else saved.push({cat,item});
+  state.customMeals[key]=saved;
+  save('customMeals',state.customMeals);
+  renderNutritionDay(idx);
+}
+function addCustomFood(key,cat,idx,mi){
+  const input=document.getElementById(`add-${key}-${cat}`);
+  const val=input.value.trim();
+  if(!val) return;
+  if(!state.customFoods[cat]) state.customFoods[cat]=[];
+  if(!state.customFoods[cat].includes(val)) state.customFoods[cat].push(val);
+  save('customFoods',state.customFoods);
+  // Also select it
+  const saved=state.customMeals[key]||[];
+  saved.push({cat,item:val});
+  state.customMeals[key]=saved;
+  save('customMeals',state.customMeals);
+  renderNutritionDay(idx);
+}
+function removeSavedItem(key,si,idx,mi){
+  const saved=state.customMeals[key]||[];
+  saved.splice(si,1);
+  state.customMeals[key]=saved;
+  save('customMeals',state.customMeals);
+  renderNutritionDay(idx);
+}
+
+// ========== SUIVI ==========
+function renderSuivi(){
+  document.getElementById('suivi-streak').textContent=Object.keys(state.activeDays).length;
+  const todayIdx=getTodayWeekdayIdx();
+  const letters=['L','M','M','J','V','S','D'];
+  document.getElementById('suivi-week-grid').innerHTML=letters.map((l,i)=>{
+    const dateStr=dateOfWeekday(i), prog=weekProgram[i];
+    const isDone=state.seancesDone[dateStr], isToday=i===todayIdx, isPast=i<todayIdx;
+    let cls='grid-cell ', icon='';
+    if(isToday){cls+='today-c';icon='•';}
+    else if(isDone){cls+='sport-done';icon='✓';}
+    else if(prog.type==='rest'&&isPast){cls+='rest-ok';icon='🧘';}
+    else if(isPast&&prog.type==='sport'){cls+='skipped';icon='—';}
+    else{cls+='future';}
+    return `<div class="week-grid-day"><div class="grid-letter">${l}</div><div class="${cls}">${icon}</div></div>`;
+  }).join('');
+
+  const logs=Object.keys(state.seancesDone).sort().reverse().slice(0,8).map(d=>{
+    const dayI=weekdayIndex(d), prog=weekProgram[dayI];
+    return `<div class="log-item"><div class="log-icon sport">💪</div><div class="log-info"><div class="log-title">${prog.label} — ${prog.name}</div><div class="log-date">${formatDate(d)}</div></div><div class="log-badge ok">✓ Fait</div></div>`;
+  });
+  document.getElementById('suivi-log').innerHTML=logs.length>0?logs.join(''):'<div class="empty-log">Aucune séance encore.<br>Lance ta première séance ! 💪</div>';
+}
+
+// ========== INIT ==========
+renderDashboard();
+</script>
+
+</body>
+</html>
