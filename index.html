@@ -807,11 +807,34 @@ function goToSeance(idx){
     btn.style.display='none';
   } else {
     btn.style.display='flex';
-    document.getElementById('seance-exercise-list').innerHTML=s.exercises.map((ex,i)=>`
+    // Warmup section
+    const warmupHtml=`<div style="background:linear-gradient(135deg,rgba(113,139,188,0.1),rgba(234,196,213,0.1));border-radius:16px;padding:16px;margin-bottom:4px;">
+      <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:1.5px;color:#9990a0;margin-bottom:12px;">🔥 Échauffement · 5 min</div>
+      ${warmup.map((w,i)=>`
+        <div class="exercise-card" id="wu-${i}" onclick="toggleWu(${i})" style="margin-bottom:${i<warmup.length-1?'8px':'0'};">
+          <div class="exercise-header">
+            <div class="exercise-num" style="background:#EAC4D5;color:#718BBC;">${i+1}</div>
+            <div class="exercise-info">
+              <div class="exercise-name">${w.name}</div>
+              <div class="exercise-sets">${w.duration}s · Repos 5s</div>
+            </div>
+            <div class="exercise-arrow">▾</div>
+          </div>
+          <div class="exercise-detail">
+            <div class="exercise-desc">${w.desc}</div>
+            <div class="exercise-tip">${w.tip}</div>
+          </div>
+        </div>`).join('')}
+    </div>
+    <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:1.5px;color:#9990a0;padding:4px 4px 12px;">💪 Séance principale</div>`;
+    document.getElementById('seance-exercise-list').innerHTML=warmupHtml+s.exercises.map((ex,i)=>`
       <div class="exercise-card" id="ex-${i}" onclick="toggleEx(${i})">
         <div class="exercise-header">
           <div class="exercise-num">${i+1}</div>
-          <div class="exercise-info"><div class="exercise-name">${ex.name}</div><div class="exercise-sets">${ex.sets} séries · ${ex.duration}s · Récup ${ex.rest}s</div></div>
+          <div class="exercise-info">
+            <div class="exercise-name">${ex.name}</div>
+            <div class="exercise-sets">${ex.sets} séries · ${ex.duration}s · Récup ${ex.rest}s</div>
+          </div>
           <div class="exercise-arrow">▾</div>
         </div>
         <div class="exercise-detail">
@@ -829,23 +852,96 @@ function goToSeance(idx){
   showScreen('seance');
 }
 function toggleEx(i){ document.getElementById('ex-'+i).classList.toggle('open'); }
+function toggleWu(i){ document.getElementById('wu-'+i).classList.toggle('open'); }
+
+// ========== ÉCHAUFFEMENT ==========
+const warmup = [
+  {
+    name:'Rotations de hanches',
+    duration:60,
+    desc:'Debout, pieds écartés à largeur de hanches, mains sur les hanches. Trace de grands cercles avec ton bassin — 30 secondes dans un sens, puis 30 secondes dans l\'autre sens. Mouvement lent et ample.',
+    tip:'⚠️ Garde le buste droit et les épaules immobiles — seul le bassin tourne.'
+  },
+  {
+    name:'Cat-Cow à 4 pattes',
+    duration:40,
+    desc:'À 4 pattes, mains sous les épaules, genoux sous les hanches. Inspire en creusant le dos et en levant la tête (vache). Expire en arrondissant le dos vers le plafond et en rentrant le menton (chat). Alterne lentement.',
+    tip:'⚠️ Mouvement vertèbre par vertèbre — prends le temps de bien sentir chaque position.'
+  },
+  {
+    name:'Cercles d\'épaules',
+    duration:30,
+    desc:'Debout ou assise. Fais de grands cercles avec tes épaules vers l\'avant pendant 15 secondes, puis vers l\'arrière pendant 15 secondes. Amplitude maximale, mouvement lent.',
+    tip:'⚠️ Laisse les épaules remonter vers les oreilles et bien descendre — profite de l\'amplitude complète.'
+  },
+  {
+    name:'Marche sur place genoux hauts',
+    duration:60,
+    desc:'Debout, marche sur place en montant les genoux à hauteur des hanches, ou plus haut si possible. Bras qui se balancent naturellement. Rythme modéré — pas trop vite.',
+    tip:'⚠️ Garde le dos droit et le ventre légèrement rentré pendant tout l\'exercice.'
+  },
+  {
+    name:'Inclinaisons latérales',
+    duration:40,
+    desc:'Debout, pieds écartés à largeur de hanches, un bras le long du corps, l\'autre levé. Incline-toi lentement sur le côté du bras baissé en glissant la main le long de la cuisse. Remonte et change de côté. 10 de chaque côté.',
+    tip:'⚠️ Ne te penche pas en avant — inclinaison purement latérale pour bien étirer le côté du dos et de la taille.'
+  },
+];
 
 // ========== TIMER ==========
 const CIRC=603;
 let timerInterval=null, timerRunning=false;
 let timerExIdx=0, timerSeries=1, timerPhase='work', timeLeft=0, totalTime=0;
+let timerMode='warmup'; // 'warmup' or 'seance'
+let warmupIdx=0;
 
 function startTimer(){
   if(audioCtx.state==='suspended') audioCtx.resume();
+  timerMode='warmup';
+  warmupIdx=0;
   timerExIdx=0; timerSeries=1; timerPhase='work';
+  // Build dots: warmup dots + seance dots
   const s=seances[currentSeanceIndex];
-  document.getElementById('timer-dots').innerHTML=s.exercises.map((_,i)=>`<div class="timer-dot ${i===0?'active':''}" id="tdot-${i}"></div>`).join('');
-  loadTimerStep();
+  const warmupDots=warmup.map((_,i)=>`<div class="timer-dot ${i===0?'active':''}" id="wdot-${i}" style="background:rgba(255,255,255,0.5)"></div>`).join('');
+  const seanceDots=s.exercises.map((_,i)=>`<div class="timer-dot" id="tdot-${i}"></div>`).join('');
+  document.getElementById('timer-dots').innerHTML=warmupDots+'<div style="width:12px"></div>'+seanceDots;
+  loadWarmupStep();
   showScreen('timer');
   timerRunning=true;
   document.getElementById('timer-play-btn').textContent='⏸';
   clearInterval(timerInterval);
   timerInterval=setInterval(tickTimer,1000);
+}
+
+function loadWarmupStep(){
+  const w=warmup[warmupIdx];
+  if(!w){ startSeancePhase(); return; }
+  document.getElementById('timer-progress').textContent=`Échauffement ${warmupIdx+1} sur ${warmup.length}`;
+  document.getElementById('timer-exercise-name').textContent=w.name;
+  document.getElementById('timer-phase').textContent='🔥 ÉCHAUFFEMENT';
+  document.getElementById('timer-series-current').textContent='—';
+  document.getElementById('timer-reps').textContent=w.duration+'s';
+  document.getElementById('timer-rest-display').textContent='5s';
+  const nxW=warmup[warmupIdx+1];
+  document.getElementById('timer-next-name').textContent=nxW?nxW.name:'💪 Début de la séance !';
+  document.getElementById('timer-label').textContent='secondes';
+  timeLeft=totalTime=w.duration;
+  document.getElementById('timer-circle').style.stroke='#A3BCCF';
+  updateTimerDisplay();
+  // Update warmup dots
+  warmup.forEach((_,i)=>{
+    const d=document.getElementById('wdot-'+i);
+    if(d){
+      d.className='timer-dot'+(i<warmupIdx?' done':i===warmupIdx?' active':'');
+      d.style.background=i<warmupIdx?'#EAC4D5':i===warmupIdx?'white':'rgba(255,255,255,0.3)';
+    }
+  });
+}
+
+function startSeancePhase(){
+  timerMode='seance';
+  timerExIdx=0; timerSeries=1; timerPhase='work';
+  loadTimerStep();
 }
 
 function loadTimerStep(){
@@ -881,6 +977,33 @@ function tickTimer(){
 }
 
 function advanceTimer(){
+  if(timerMode==='warmup'){
+    playBeep('work_end');
+    warmupIdx++;
+    if(warmupIdx>=warmup.length){
+      // Short pause then start seance
+      playBeep('rest_end');
+      startSeancePhase();
+    } else {
+      // 5s rest between warmup moves
+      document.getElementById('timer-phase').textContent='⏸ Prépare-toi';
+      document.getElementById('timer-label').textContent='récupération';
+      timeLeft=totalTime=5;
+      document.getElementById('timer-circle').style.stroke='#C8D7E3';
+      updateTimerDisplay();
+      // After 5s, load next warmup
+      const waitInterval=setInterval(()=>{
+        if(!timerRunning) return;
+        if(timeLeft>0){ timeLeft--; updateTimerDisplay(); }
+        else { clearInterval(waitInterval); loadWarmupStep(); }
+      },1000);
+      // Pause main interval temporarily
+      clearInterval(timerInterval);
+      timerInterval=waitInterval;
+    }
+    return;
+  }
+  // Seance mode
   const s=seances[currentSeanceIndex], ex=s.exercises[timerExIdx];
   if(!ex){ endSeance(); return; }
   if(timerPhase==='work'){
@@ -904,7 +1027,12 @@ function updateTimerDisplay(){
 }
 
 function prevExercise(){
-  if(timerExIdx>0){ timerExIdx--; timerSeries=1; timerPhase='work'; loadTimerStep(); }
+  if(timerMode==='warmup'){
+    if(warmupIdx>0){ warmupIdx--; loadWarmupStep(); }
+  } else {
+    if(timerExIdx>0){ timerExIdx--; timerSeries=1; timerPhase='work'; loadTimerStep(); }
+    else { timerMode='warmup'; warmupIdx=warmup.length-1; loadWarmupStep(); }
+  }
 }
 function toggleTimer(){
   timerRunning=!timerRunning;
