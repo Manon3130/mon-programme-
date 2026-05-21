@@ -970,36 +970,21 @@ function loadTimerStep(){
   });
 }
 
-function tickTimer(){
-  if(!timerRunning) return;
-  if(timeLeft>0){ timeLeft--; updateTimerDisplay(); }
-  else { advanceTimer(); }
-}
-
 function advanceTimer(){
   if(timerMode==='warmup'){
     playBeep('work_end');
     warmupIdx++;
     if(warmupIdx>=warmup.length){
-      // Short pause then start seance
       playBeep('rest_end');
       startSeancePhase();
     } else {
-      // 5s rest between warmup moves
+      // 5s rest between warmup moves — use same interval, just set a rest state
+      timerPhase='warmup-rest';
       document.getElementById('timer-phase').textContent='⏸ Prépare-toi';
       document.getElementById('timer-label').textContent='récupération';
-      timeLeft=totalTime=5;
       document.getElementById('timer-circle').style.stroke='#C8D7E3';
+      timeLeft=totalTime=5;
       updateTimerDisplay();
-      // After 5s, load next warmup
-      const waitInterval=setInterval(()=>{
-        if(!timerRunning) return;
-        if(timeLeft>0){ timeLeft--; updateTimerDisplay(); }
-        else { clearInterval(waitInterval); loadWarmupStep(); }
-      },1000);
-      // Pause main interval temporarily
-      clearInterval(timerInterval);
-      timerInterval=waitInterval;
     }
     return;
   }
@@ -1015,6 +1000,20 @@ function advanceTimer(){
     timerSeries++; timerPhase='work';
   }
   loadTimerStep();
+}
+
+function tickTimer(){
+  if(!timerRunning) return;
+  if(timeLeft>0){ timeLeft--; updateTimerDisplay(); }
+  else {
+    // Check if we just finished a warmup-rest
+    if(timerPhase==='warmup-rest'){
+      timerPhase='work';
+      loadWarmupStep();
+    } else {
+      advanceTimer();
+    }
+  }
 }
 
 function nextTimerStep(){ advanceTimer(); }
